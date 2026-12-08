@@ -1,22 +1,22 @@
 # About the program
 
-Click here if all you with is to know [**how to use**](#how-to-use) the program.
+Click here if all you wish to know is [**how to use**](#how-to-use) the program.
 
 I had this idea some day at college after learning the concept of [**parity**](#parity) on
 my Computer's Architecture class (IFBA - Campus Salvador), thus began searching
-and planning how should I make this "proof of concept for my self" program.
+and planning how would I make this "proof of concept for my self" program.
 
 This program is, probably, useless. Still, I wanted to make it work because I
-found the idea to be really interesting (Also, it was nice and fun idea for making
+found the idea to be really interesting. Also, it was nice and fun idea for making
 a CLI. Just doing stuff I wasnt really interested for the sake of doing a CLI was
-actually a pain, so I'm glad I got something that really fired me up) and, both coding
+actually a pain, so I'm glad I got something that really fired me up and, both coding
 and searching, may help me learn better these RAID concepts.
 
 # Parity
 
 Parity is a concept I learnt at my Computer's Architecture classes from college
-(IFBA - Campus Salvador). The teacher taught us about the RAID technics and thus
-we got to know about the parity concept (introduced by RAID 3 and improved by
+(IFBA - Campus Salvador). The teacher taught us about RAID technics and thus
+we got to know about the parity concept (introduced by RAID 3, improved by
 RAID 4, 5 and 6).
 
 It consists on saving a "backup" of multiple disk's data on a separate disk
@@ -26,6 +26,27 @@ we are able to rebuild the lost disk(s).
 
 There're some methods for calculating the parity (Specially for RAID 6, which,
 unlikely the other ones, has 2 parities instead of a single one).
+
+## Where it got my thoughts to
+
+Well, I was kinda lost thinking about how parity works and decided to search a bit.
+I just couldn't accept the fact it does some calculations and somehow is able to
+retrieve any disk in case of disk failure, only by having the parity + the other disks
+data. Then I searched for it and got to know one of the methods used to calculate
+parity + restore a lost drive was a simple XOR between every byte inside of all the
+drives stored inside of a separated drive. What about restoring the data inside of
+the failed one? Just substitute the failed with the parity and repeat the process, so
+now you're able to reverse calculate the content of the lost disk.
+
+Knowing that, I made a little example code with integers instead of full drives to show
+some friends (who where also curious about how the it worked) to show them the software
+logic behind parity calculation.
+
+After writing this simple prototype, I thought to my self: "What if I coded a program
+to calculate the parity between files, save it inside another file and rebuild any
+of the used files using that method?".
+
+And that's how I got here.
 
 ## Parity methods
 
@@ -74,7 +95,7 @@ in the substituted operand.
 
 That being told, now we know two things:
 
-So we get **parity** by doing:
+We are able get the **parity** by doing:
 
 **$file1 \oplus file2 \oplus file3 \oplus fileN$**
 
