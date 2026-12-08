@@ -1,35 +1,9 @@
 #include <stdlib.h>
 #include <stdio.h>
+#include "parity.h"
 
 
-// TODO: Make the error message inside the error_catch()
-// for each new error codes.
-enum {
-	INVALID_ARGC = -100,
-
-	FILE_OPENING_ISSUE,
-	NO_FILE_FOUND,
-
-
-	MULTIPLE_FLAG_ARGV,
-	NO_FLAG_FOUND,
-	INVALID_FLAG,
-	
-};
-
-// A struct intended to hold the names of all all files that shall be open
-// thoughout the program execution
-typedef struct files {
-	char 	*files[10];
-	int 	file_count;
-}FileNames;
-
-typedef struct error {
-	int 	error_code;
-	char 	*file;
-} Error;
-
-// TODO: Create 2 more functions:
+// TODO: Make the code for those functions:
 //
 // write_header:
 // 	- This one is supossed to create the header listing all files used on write_parity.
@@ -38,16 +12,11 @@ typedef struct error {
 // - This one is supossed to read the header created by the function above, so the user
 // may know wich files where used.
 
-void 	error_catch(Error e);
-int 	make_parity(FileNames f);
-int 	select_file(FileNames f);
-int 	restore_file(FileNames f, int restoring);
-
 // TODO: Finish the main so it 
 int main(int argc, char *argv[])
 {
 	if (argc < 2 || argc > 10)
-		error_catch((Error){INVALID_ARGC, NULL});
+		error_catch(INVALID_ARGC, NULL);
 
 	FileNames files = {0};
 	int restoring = 0;
@@ -59,7 +28,7 @@ int main(int argc, char *argv[])
 			continue;
 		}
 		else if (argv[i][0] == '-' && flag) {
-			error_catch((Error){MULTIPLE_FLAG_ARGV, NULL});
+			error_catch(MULTIPLE_FLAG_ARGV, NULL);
 		}
 
 		files.files[files.file_count] = &argv[i][0];
@@ -69,7 +38,7 @@ int main(int argc, char *argv[])
 	switch (flag) {
 		case 's':
 			if (!files.files[0])
-				error_catch((Error){NO_FILE_FOUND, NULL});
+				error_catch(NO_FILE_FOUND, NULL);
 
 			make_parity(files);
 
@@ -79,11 +48,11 @@ int main(int argc, char *argv[])
 			restore_file(files, select_file(files));
 
 		case 0:
-			error_catch((Error){NO_FLAG_FOUND, NULL});
+			error_catch(NO_FLAG_FOUND, NULL);
 			break;
 
 		default:
-			error_catch((Error){INVALID_FLAG, NULL});
+			error_catch(INVALID_FLAG, NULL);
 			break;
 	}
 
@@ -96,13 +65,13 @@ int make_parity(struct files f)
 	FILE *files[10] = {0};
 
 	if (!backup)
-		error_catch((Error){FILE_OPENING_ISSUE, "backup.txt"});
+		error_catch(FILE_OPENING_ISSUE, "backup.txt");
 
 	for (int i = 0; i < f.file_count; ++i) {
 		files[i] = fopen(f.files[i], "r");
 
 		if (!files[i])
-			error_catch((Error){FILE_OPENING_ISSUE, f.files[i]});
+			error_catch(FILE_OPENING_ISSUE, f.files[i]);
 	}
 
 	while (1) {
@@ -139,15 +108,15 @@ int restore_file(struct files f, int restoring)
 	FILE *files[10] = {0};
 
 	if (!restored)
-		error_catch((Error){FILE_OPENING_ISSUE, "restored.txt"});
+		error_catch(FILE_OPENING_ISSUE, "restored.txt");
 	if (!backup)
-		error_catch((Error){FILE_OPENING_ISSUE, "backup.txt"});
+		error_catch(FILE_OPENING_ISSUE, "backup.txt");
 
 	for (int i = 0; i < f.file_count; ++i) {
 		files[i] = fopen(f.files[i], "r");
 
 		if (!files[i])
-			error_catch((Error){FILE_OPENING_ISSUE, f.files[i]});
+			error_catch(FILE_OPENING_ISSUE, f.files[i]);
 	}
 
 	while (1) {
@@ -181,22 +150,22 @@ int restore_file(struct files f, int restoring)
 	return 1;
 }
 
-void error_catch(Error e)
+void error_catch(int error_code, char *file)
 {
-	if (e.error_code == 0)
+	if (error_code == 0)
 		return;
 
 	puts(":|__--__ ERROR __--__|:");
 	puts("||\n");
 	puts("||\n");
 
-	switch (e.error_code) {
+	switch (error_code) {
 		case FILE_OPENING_ISSUE:
-			printf("|| %d: An error occurred when opening %s", e.error_code, e.file);
+			printf("|| %d: An error occurred when opening %s", error_code, file);
 			exit(1);
 
 		case INVALID_ARGC:
-			printf("|| %d: Program received a invalid number of arguments", e.error_code);
+			printf("|| %d: Program received a invalid number of arguments", error_code);
 			exit(1);
 			break;
 	}
